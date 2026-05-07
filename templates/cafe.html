@@ -1,0 +1,853 @@
+{% extends 'base.html' %}
+{% block style %}
+  <style>
+    :root {
+      --cream:    #FAF8F4;
+      --sand:     #F0EBE1;
+      --stone:    #E2D9CC;
+      --caramel:  #C4A882;
+      --espresso: #5C4033;
+      --charcoal: #2E2E2E;
+      --muted:    #7A7A7A;
+      --accent:   #A87C5A;
+      --white:    #FFFFFF;
+      --nav-h:    64px;
+      --radius:   14px;
+      --shadow:   0 8px 32px rgba(92,64,51,0.10);
+      --shadow-lg:0 20px 56px rgba(92,64,51,0.13);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--charcoal);
+    }
+
+   /* ════════════════════════════════
+       NAVBAR
+    ════════════════════════════════ */
+    .main-nav {
+      height: var(--nav-h);
+      background: var(--white);
+      border-bottom: 1px solid var(--stone);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      padding: 0 2rem;
+      gap: 2rem;
+    }
+
+    .nav-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--espresso);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-brand em {
+      font-style: normal;
+      color: var(--caramel);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-left: auto;
+    }
+
+    .nav-link-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .nav-link-item i { font-size: 1rem; }
+    .nav-link-item:hover {
+      background: var(--sand);
+      color: var(--espresso);
+    }
+    .nav-link-item.add-cafe {
+      background: linear-gradient(135deg, var(--espresso), var(--accent));
+      color: var(--white);
+      margin-left: 0.5rem;
+    }
+    .nav-link-item.add-cafe:hover {
+      opacity: 0.9;
+      background: linear-gradient(135deg, var(--espresso), var(--accent));
+      color: var(--white);
+    }
+
+    /* mobile nav toggle */
+    .nav-toggle {
+      display: none;
+      border: none;
+      background: var(--sand);
+      border-radius: 8px;
+      padding: 0.4rem 0.6rem;
+      font-size: 1.1rem;
+      color: var(--espresso);
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    /* ══════════════════════════════
+       HERO
+    ══════════════════════════════ */
+    .cafe-hero {
+      position: relative;
+      height: 420px;
+      overflow: hidden;
+      background: var(--espresso);
+    }
+    .cafe-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0.82;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        transparent 20%,
+        rgba(30, 15, 8, 0.55) 65%,
+        rgba(30, 15, 8, 0.88) 100%
+      );
+    }
+    .hero-content {
+      position: absolute;
+      bottom: 0;
+      left: 0; right: 0;
+      padding: 2rem 2.5rem;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255,255,255,0.13);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 20px;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 0.85rem;
+      letter-spacing: 0.03em;
+    }
+    .hero-badge i { color: #E07070; font-size: 0.85rem; }
+    .hero-badge .count { color: var(--caramel); }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.15;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.4);
+    }
+
+    /* ══════════════════════════════
+       BODY LAYOUT
+    ══════════════════════════════ */
+    .page-body {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    /* ══════════════════════════════
+       CARDS (shared)
+    ══════════════════════════════ */
+    .info-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--stone);
+      box-shadow: var(--shadow);
+      padding: 1.6rem 1.8rem;
+      margin-bottom: 1.25rem;
+      animation: fadeUp 0.35s ease both;
+    }
+    .card-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--sand);
+    }
+
+    .empty-comments {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+
+    .empty-comments i {
+      font-size: 2rem;
+      color: var(--stone);
+    }
+
+    .empty-comments p {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    /* ══════════════════════════════
+       AMENITIES
+    ══════════════════════════════ */
+    .amenity-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .amenity-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 0.8rem;
+      border-radius: 9px;
+      background: var(--sand);
+      font-size: 0.875rem;
+    }
+    .amenity-left {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 500;
+      color: var(--charcoal);
+    }
+    .amenity-left i { font-size: 1rem; color: var(--caramel); }
+
+    .amenity-status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.22rem 0.65rem;
+      border-radius: 20px;
+    }
+    .amenity-status.yes {
+      background: #E8F5EE;
+      color: #2E7D52;
+    }
+    .amenity-status.no {
+      background: #FDEAEA;
+      color: #B03A2E;
+    }
+
+    /* ══════════════════════════════
+       META STATS
+    ══════════════════════════════ */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .meta-stat {
+      background: var(--sand);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .meta-stat i {
+      font-size: 1.2rem;
+      color: var(--caramel);
+      flex-shrink: 0;
+    }
+    .meta-stat-body {}
+    .meta-stat-val {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--espresso);
+      line-height: 1.2;
+    }
+    .meta-stat-key {
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    /* ══════════════════════════════
+       LOCATION BUTTON
+    ══════════════════════════════ */
+    .btn-location {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.72rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--stone);
+      background: var(--sand);
+      color: var(--espresso);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, transform 0.12s;
+      margin-top: 0.75rem;
+    }
+    .btn-location i { color: var(--accent); font-size: 1.05rem; }
+    .btn-location:hover {
+      background: var(--stone);
+      border-color: var(--caramel);
+      color: var(--espresso);
+      transform: translateY(-1px);
+    }
+
+    /* ══════════════════════════════
+       LIKE BUTTON
+    ══════════════════════════════ */
+    .like-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .btn-like {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.3rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--stone);
+      background: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s;
+    }
+    .btn-like i { font-size: 1.05rem; transition: color 0.15s; }
+    .btn-like:hover {
+      border-color: #E07070;
+      background: #FDF0F0;
+      color: #C0392B;
+      transform: translateY(-1px);
+    }
+    /* active state — add class="btn-like active" when user has liked */
+    .btn-like.active {
+      border-color: #E07070;
+      background: #FDEAEA;
+      color: #C0392B;
+    }
+    .btn-like.active i { color: #E07070; }
+
+    .added-date {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .added-date i { color: var(--caramel); }
+
+    /* ══════════════════════════════
+       CITY TAG
+    ══════════════════════════════ */
+    .city-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 20px;
+      background: var(--sand);
+      border: 1.5px solid var(--stone);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--espresso);
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+      margin-bottom: 1rem;
+      width: fit-content;
+    }
+    .city-tag i { color: var(--accent); }
+    .city-tag:hover { background: var(--stone); border-color: var(--caramel); color: var(--espresso); }
+
+
+    .owner-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
+
+    .btn-owner {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, transform 0.12s;
+    }
+
+    .btn-edit {
+      background: var(--sand);
+      border: 1.5px solid var(--stone);
+      color: var(--espresso);
+    }
+    .btn-edit:hover {
+      background: var(--stone);
+      border-color: var(--caramel);
+      color: var(--espresso);
+      transform: translateY(-1px);
+    }
+
+    .btn-delete {
+      background: #FDF0EF;
+      border: 1.5px solid #F0C0BB;
+      color: #C0392B;
+    }
+    .btn-delete:hover {
+      background: #FADEDC;
+      border-color: #E07070;
+      transform: translateY(-1px);
+    }
+    /* ══════════════════════════════
+       COMMENTS
+    ══════════════════════════════ */
+    .comment-form-wrap {
+      margin-bottom: 1rem;
+    }
+    .comment-input-row {
+      display: flex;
+      gap: 0.65rem;
+      align-items: flex-end;
+    }
+    .comment-input {
+      flex: 1;
+      background: var(--sand);
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 0.7rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--charcoal);
+      outline: none;
+      resize: none;
+      line-height: 1.5;
+      min-height: 46px;
+      transition: border-color 0.17s, background 0.17s, box-shadow 0.17s;
+    }
+    .comment-input::placeholder { color: #B5A89A; }
+    .comment-input:focus {
+      border-color: var(--caramel);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(196,168,130,0.18);
+    }
+    .btn-send {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.68rem 1.2rem;
+      background: linear-gradient(135deg, var(--espresso), var(--accent));
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--white);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(92,64,51,0.2);
+      transition: opacity 0.15s, transform 0.12s;
+      text-decoration: none;
+    }
+    .btn-send:hover { opacity: 0.9; transform: translateY(-1px); color: var(--white); }
+
+    /* individual comment */
+    .comment-list { display: flex; flex-direction: column; gap: 0.85rem; }
+
+    .comment-item {
+      background: var(--sand);
+      border-radius: 11px;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--stone);
+    }
+    .comment-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.45rem;
+    }
+    .comment-author {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--espresso);
+    }
+    .comment-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--caramel), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+    .comment-date {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .comment-text {
+      font-size: 0.875rem;
+      color: var(--charcoal);
+      line-height: 1.6;
+    }
+
+    /* comment pagination */
+    .comment-pagination {
+      display: flex;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-top: 1.25rem;
+    }
+    .cpg-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid var(--stone);
+      background: var(--white);
+      color: var(--charcoal);
+      font-size: 0.875rem;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+      transition: background 0.13s, border-color 0.13s, color 0.13s;
+    }
+    .cpg-btn:hover { background: var(--sand); border-color: var(--caramel); color: var(--espresso); }
+    .cpg-btn.active { background: var(--espresso); border-color: var(--espresso); color: var(--white); }
+    .cpg-btn.disabled { opacity: 0.35; pointer-events: none; }
+
+    /* ══════════════════════════════
+       SIDEBAR STICKY
+    ══════════════════════════════ */
+    .sidebar-col {
+      position: sticky;
+      top: calc(var(--nav-h) + 1.5rem);
+    }
+
+    /* ══════════════════════════════
+       ANIMATION
+    ══════════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .info-card:nth-child(1) { animation-delay: 0.04s; }
+    .info-card:nth-child(2) { animation-delay: 0.08s; }
+    .info-card:nth-child(3) { animation-delay: 0.12s; }
+    .info-card:nth-child(4) { animation-delay: 0.16s; }
+
+    /* ══════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════ */
+    @media (max-width: 768px) {
+      .main-nav { padding: 0 1rem; }
+      .nav-links { display: none; flex-direction: column; position: absolute; top: var(--nav-h); left: 0; right: 0; background: var(--white); border-bottom: 1px solid var(--stone); padding: 0.75rem 1rem; gap: 0.25rem; }
+      .nav-links.open { display: flex; }
+      .nav-toggle { display: block; }
+
+      .nav-links {
+      display: none;
+      position: absolute;
+      top: var(--nav-h);
+      left: 1rem !important;
+      right: 1rem !important;
+      width: auto !important;
+      background: var(--white) !important;
+      border-radius: 16px !important;
+      border: 1px solid var(--stone) !important;
+      flex-direction: column !important;
+      padding: 0.6rem !important;
+      gap: 0 !important;
+      z-index: 999 !important;
+      box-shadow: 0 16px 48px rgba(92,64,51,0.18) !important;
+      margin: 0.5rem 0 0 0 !important;
+    }
+
+    .nav-links.open { display: flex !important; }
+
+    .nav-links .nav-link-item {
+      width: 100% !important;
+      padding: 0.85rem 1.1rem !important;
+      border-radius: 10px !important;
+      font-size: 0.92rem !important;
+      font-weight: 500 !important;
+      color: var(--charcoal) !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 0.6rem !important;
+      margin: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      transition: background 0.15s !important;
+    }
+
+    .nav-links .nav-link-item:not(.add-cafe):hover {
+      background: var(--sand) !important;
+      color: var(--espresso) !important;
+    }
+
+    .nav-links .nav-link-item.add-cafe {
+      margin-top: 0.5rem !important;
+      border-radius: 10px !important;
+      background: linear-gradient(135deg, var(--espresso), var(--accent)) !important;
+      color: var(--white) !important;
+      justify-content: center !important;
+      font-weight: 600 !important;
+      box-shadow: 0 4px 14px rgba(92,64,51,0.25) !important;
+    }
+
+    .nav-links .nav-link-item.add-cafe:hover {
+      opacity: 0.9 !important;
+      background: linear-gradient(135deg, var(--espresso), var(--accent)) !important;
+    }
+
+      .page-body {
+        grid-template-columns: 1fr;
+        padding: 1.25rem 1rem 3rem;
+        gap: 0;
+      }
+      .sidebar-col { position: static; }
+      .cafe-hero { height: 280px; }
+      .hero-title { font-size: 1.7rem; }
+      .hero-content { padding: 1.5rem 1.25rem; }
+      .meta-grid { grid-template-columns: 1fr 1fr; }
+      .main-nav { padding: 0 1rem; }
+      .nav-links .nav-link-item:not(.add-cafe) { display: none; }
+    }
+    @media (max-width: 480px) {
+      .meta-grid { grid-template-columns: 1fr; }
+      .comment-input-row { flex-direction: column; }
+      .btn-send { width: 100%; justify-content: center; }
+    }
+  </style>
+    {% endblock %}
+{% block content %}
+
+<!-- ══ NAVBAR ══════════════════════════════ -->
+{% include 'navbar.html' %}
+
+<!-- ══ HERO ════════════════════════════════ -->
+<div class="cafe-hero">
+  <img src="{{cafe.img_url}}" alt="კაფის ფოტო"/>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <i class="bi bi-heart-fill"></i>
+      <span class="count">{{cafe.likes | count}}</span> მოწონება
+    </div>
+    <h1 class="hero-title">{{cafe.name}}</h1>
+  </div>
+</div>
+
+<!-- ══ PAGE BODY ═══════════════════════════ -->
+<div class="page-body">
+
+  <!-- ── MAIN COLUMN ── -->
+  <div class="main-col">
+
+    <!-- Like + Date -->
+    <div class="info-card">
+      <div class="like-wrap">
+        {% if current_user.username not in cafe.likes %}
+        <a href="/like/{{cafe.id}}" class="btn-like">
+          <i class="bi bi-heart"></i> მომწონს
+        </a>
+          {% else %}
+         <a href="/like/{{cafe.id}}" class="btn-like active"><i class="bi bi-heart-fill"></i> მოწონებული </a>
+        {% endif %}
+        <div class="added-date">
+          <i class="bi bi-clock"></i>
+          დამატდა: {{cafe.added_time}}
+        </div>
+      </div>
+
+      <!-- City tag with link -->
+      <a href="/?city={{cafe.location_city}}" class="city-tag">
+        <i class="bi bi-geo-alt-fill"></i> {{cafe.location_city}}
+      </a>
+
+      {% if current_user.id == cafe.author_id %}
+      <div class="owner-actions">
+        <a href="{{url_for('editcafe', cafe_id=cafe.id)}}" class="btn-owner btn-edit">
+          <i class="bi bi-pencil"></i> რედაქტირება
+        </a>
+        <a href="{{url_for('deletecafe', cafe_id=cafe.id)}}" class="btn-owner btn-delete">
+          <i class="bi bi-trash"></i> წაშლა
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Amenities -->
+    <div class="info-card">
+      <div class="card-label">პირობები</div>
+      <div class="amenity-row">
+        <div class="amenity-item">
+          <div class="amenity-left"><i class="bi bi-wifi"></i> ინტერნეტი (Wi-Fi)</div>
+          <span class="amenity-status {{'yes' if cafe.has_wifi else 'no'}}">{{'✓ არის' if cafe.has_wifi else '✗ არ არის'}}</span>
+        </div>
+        <div class="amenity-item">
+          <div class="amenity-left"><i class="bi bi-droplet"></i> ტუალეტი</div>
+          <span class="amenity-status {{'yes' if cafe.has_toilet else 'no'}}">{{'✓ არის' if cafe.has_toilet else '✗ არ არის'}}</span>
+        </div>
+        <div class="amenity-item">
+          <div class="amenity-left"><i class="bi bi-telephone"></i> ზარების მიღება</div>
+          <span class="amenity-status {{'yes' if cafe.can_take_calls else 'no'}}">{{'✓ არის' if cafe.can_take_calls else '✗ არ არის'}}</span>
+        </div>
+        <div class="amenity-item">
+          <div class="amenity-left"><i class="bi bi-plug"></i> დამტენი</div>
+          <span class="amenity-status {{'yes' if cafe.has_sockets else 'no'}}">{{'✓ არის' if cafe.has_sockets else '✗ არ არის'}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comments -->
+    <div class="info-card">
+      <div class="card-label">კომენტარები</div>
+
+      <!-- Comment form -->
+      <div class="comment-form-wrap">
+        <form action="{{url_for('cafe', cafe_id=cafe.id)}}" method="post">
+          {{form.hidden_tag()}}
+          <div class="comment-input-row">
+            {{form.comment(class="comment-input", placeholder="დაწერე კომენტარი...")}}
+            {{form.submit( class="btn-send")}}
+
+          </div>
+        </form>
+      </div>
+
+      <!-- Comment list -->
+      {% if cafe.comments %}
+      <div class="comment-list">
+        {% for comment in cafe.comments[::-1] %}
+       <div class="comment-item">
+          <div class="comment-header">
+            <div class="comment-author">
+              <div class="comment-avatar">{{comment.author.username.split(" ")[0][0].upper()}}</div>
+              {{comment.author.username.title()}}
+            </div>
+            <span class="comment-date">{{comment.added_time}}</span>
+          </div>
+          <div class="comment-text">{{comment.comment}}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <!-- /comment-list -->
+
+      <!-- Comment pagination -->
+      <div class="comment-pagination">
+        <a href="?page=1&comments=1" class="cpg-btn disabled"><i class="bi bi-chevron-left"></i></a>
+        <a href="?page=1&comments=1" class="cpg-btn active">1</a>
+        <a href="?page=2&comments=1" class="cpg-btn">2</a>
+        <a href="?page=3&comments=1" class="cpg-btn">3</a>
+        <a href="?page=2&comments=1" class="cpg-btn"><i class="bi bi-chevron-right"></i></a>
+      </div>
+      {% else %}
+      <div class="empty-comments">
+        <i class="bi bi-chat"></i>
+        <p>კომენტარები არ არის. იყავი პირველი!</p>
+      </div>
+    {% endif %}
+    </div>
+    <!-- /comments card -->
+
+  </div>
+  <!-- /main-col -->
+
+  <!-- ── SIDEBAR ── -->
+  <div class="sidebar-col">
+
+    <!-- Stats -->
+    <div class="info-card">
+      <div class="card-label">დეტალები</div>
+      <div class="meta-grid">
+        <div class="meta-stat">
+          <i class="bi bi-cup-hot"></i>
+          <div class="meta-stat-body">
+            <div class="meta-stat-val">{{"{:.2f}".format(cafe.coffee_price)}}₾</div>
+            <div class="meta-stat-key">ყავის ფასი</div>
+          </div>
+        </div>
+        <div class="meta-stat">
+          <i class="bi bi-people"></i>
+          <div class="meta-stat-body">
+            <div class="meta-stat-val">{{cafe.seats}}</div>
+            <div class="meta-stat-key">ადგილი</div>
+          </div>
+        </div>
+        <div class="meta-stat">
+          <i class="bi bi-heart"></i>
+          <div class="meta-stat-body">
+            <div class="meta-stat-val">{{cafe.likes | count}}</div>
+            <div class="meta-stat-key">მოწონება</div>
+          </div>
+        </div>
+        <div class="meta-stat">
+          <i class="bi bi-geo-alt"></i>
+          <div class="meta-stat-body">
+            <div class="meta-stat-val">{{cafe.location_city}}</div>
+            <div class="meta-stat-key">ქალაქი</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Map button -->
+      <a href="{{cafe.map_url}}" target="_blank" rel="noopener" class="btn-location">
+        <i class="bi bi-map"></i> რუკაზე ნახვა
+      </a>
+    </div>
+
+  </div>
+
+</div>
+<script>
+    const toggle = document.querySelector('.nav-toggle');
+    const navLinks = document.querySelector('.nav-links');
+
+    toggle.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+      });
+</script>
+{% endblock %}

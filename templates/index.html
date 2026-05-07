@@ -1,0 +1,763 @@
+{% extends 'base.html' %}
+{% block style %}
+  <style>
+    :root {
+      --cream:     #FAF8F4;
+      --sand:      #F0EBE1;
+      --stone:     #E2D9CC;
+      --caramel:   #C4A882;
+      --espresso:  #5C4033;
+      --charcoal:  #2E2E2E;
+      --muted:     #7A7A7A;
+      --accent:    #A87C5A;
+      --white:     #FFFFFF;
+      --nav-h:     64px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      min-height: 100vh;
+    }
+
+    /* ════════════════════════════════
+       NAVBAR
+    ════════════════════════════════ */
+    .main-nav {
+      height: var(--nav-h);
+      background: var(--white);
+      border-bottom: 1px solid var(--stone);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      padding: 0 2rem;
+      gap: 2rem;
+    }
+
+    .nav-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--espresso);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-brand em {
+      font-style: normal;
+      color: var(--caramel);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-left: auto;
+    }
+
+    .nav-link-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .nav-link-item i { font-size: 1rem; }
+    .nav-link-item:hover {
+      background: var(--sand);
+      color: var(--espresso);
+    }
+    .nav-link-item.add-cafe {
+      background: linear-gradient(135deg, var(--espresso), var(--accent));
+      color: var(--white);
+      margin-left: 0.5rem;
+    }
+    .nav-link-item.add-cafe:hover {
+      opacity: 0.9;
+      background: linear-gradient(135deg, var(--espresso), var(--accent));
+      color: var(--white);
+    }
+
+    /* mobile nav toggle */
+    .nav-toggle {
+      display: none;
+      border: none;
+      background: var(--sand);
+      border-radius: 8px;
+      padding: 0.4rem 0.6rem;
+      font-size: 1.1rem;
+      color: var(--espresso);
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    /* ════════════════════════════════
+       LAYOUT
+    ════════════════════════════════ */
+    .page-wrap {
+      display: flex;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      gap: 1.75rem;
+      align-items: flex-start;
+    }
+
+    /* ════════════════════════════════
+       SIDEBAR
+    ════════════════════════════════ */
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: calc(var(--nav-h) + 1.5rem);
+    }
+
+    .filter-card {
+      background: var(--white);
+      border-radius: 14px;
+      border: 1px solid var(--stone);
+      padding: 1.4rem 1.3rem;
+      margin-bottom: 1rem;
+    }
+
+    .filter-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+    }
+
+    /* filter radio / checkbox items */
+    .filter-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 0.6rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      color: var(--charcoal);
+      transition: background 0.13s;
+      margin-bottom: 0.15rem;
+      text-decoration: none;
+    }
+    .filter-item:hover { background: var(--sand); }
+
+    .filter-item input[type="radio"],
+    .filter-item input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .filter-item .fi-icon {
+      margin-left: auto;
+      font-size: 0.95rem;
+      color: var(--caramel);
+    }
+
+    /* sort select */
+    .sort-select {
+      width: 100%;
+      background: var(--sand);
+      border: 1.5px solid transparent;
+      border-radius: 9px;
+      padding: 0.55rem 0.8rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      color: var(--charcoal);
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237A7A7A' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+    .sort-select:focus {
+      border-color: var(--caramel);
+      box-shadow: 0 0 0 3px rgba(196,168,130,0.18);
+    }
+
+    .filter-divider {
+      height: 1px;
+      background: var(--stone);
+      margin: 0.75rem 0;
+    }
+
+    /* ════════════════════════════════
+       MAIN CONTENT
+    ════════════════════════════════ */
+    .content-area { flex: 1; min-width: 0; }
+
+    /* City header */
+    .city-header {
+      margin-bottom: 1.75rem;
+    }
+    .city-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+    .city-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--espresso);
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+    .city-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 540px;
+      line-height: 1.6;
+    }
+
+    /* results meta */
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .results-count strong { color: var(--espresso); }
+
+    /* ════════════════════════════════
+       CAFE CARDS GRID
+    ════════════════════════════════ */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 2rem;
+    }
+
+    .cafe-card {
+      background: var(--white);
+      border-radius: 14px;
+      border: 1px solid var(--stone);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+    }
+    .cafe-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 36px rgba(92,64,51,0.12);
+      border-color: var(--caramel);
+      color: inherit;
+    }
+
+    /* photo placeholder */
+    .card-photo {
+      width: 100%;
+      height: 160px;
+      background: linear-gradient(135deg, var(--sand) 0%, var(--stone) 100%);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .card-photo img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* placeholder when no image */
+    .card-photo-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      color: var(--caramel);
+      background: linear-gradient(135deg, var(--sand), var(--stone));
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 10px; right: 10px;
+      background: rgba(255,255,255,0.92);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--espresso);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      backdrop-filter: blur(4px);
+    }
+    .card-badge i { color: var(--accent); }
+
+    /* card body */
+    .card-body-custom {
+      padding: 1rem 1.1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      color: var(--stone);
+      margin-bottom: 1rem;
+    }
+
+    .empty-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: var(--espresso);
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .empty-reset {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 9px;
+      border: 1.5px solid var(--stone);
+      background: var(--white);
+      color: var(--espresso);
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .empty-reset:hover {
+      background: var(--sand);
+      border-color: var(--caramel);
+      color: var(--espresso);
+    }
+
+    .card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--espresso);
+      line-height: 1.3;
+    }
+
+    .card-address {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .card-address i { color: var(--caramel); flex-shrink: 0; }
+
+    .card-divider {
+      height: 1px;
+      background: var(--sand);
+      margin: 0.25rem 0;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.8rem;
+    }
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--muted);
+    }
+    .meta-item i { color: var(--caramel); font-size: 0.9rem; }
+    .meta-item strong { color: var(--charcoal); font-weight: 600; }
+
+    .card-likes {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .card-likes i { color: #E07070; font-size: 0.9rem; }
+    .card-likes strong { color: var(--charcoal); }
+
+    /* ════════════════════════════════
+       PAGINATION
+    ════════════════════════════════ */
+    .pagination-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0 1rem;
+    }
+
+    .pg-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1.5px solid var(--stone);
+      background: var(--white);
+      color: var(--charcoal);
+      font-size: 0.875rem;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .pg-btn:hover {
+      background: var(--sand);
+      border-color: var(--caramel);
+      color: var(--espresso);
+    }
+    .pg-btn.active {
+      background: var(--espresso);
+      border-color: var(--espresso);
+      color: var(--white);
+    }
+    .pg-btn.disabled {
+      opacity: 0.38;
+      pointer-events: none;
+    }
+    .pg-btn.arrow { font-size: 1rem; }
+    .pg-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    /* ════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .sidebar { width: 220px; }
+    }
+
+    @media (max-width: 768px) {
+      .main-nav { padding: 0 1rem; }
+      .nav-links { display: none; flex-direction: column; position: absolute; top: var(--nav-h); left: 0; right: 0; background: var(--white); border-bottom: 1px solid var(--stone); padding: 0.75rem 1rem; gap: 0.25rem; }
+      .nav-links.open { display: flex; }
+      .nav-toggle { display: block; }
+
+       .nav-links {
+    display: none;
+    position: absolute;
+    top: var(--nav-h);
+    left: 1rem !important;
+    right: 1rem !important;
+    width: auto !important;
+    background: var(--white) !important;
+    border-radius: 16px !important;
+    border: 1px solid var(--stone) !important;
+    flex-direction: column !important;
+    padding: 0.6rem !important;
+    gap: 0 !important;
+    z-index: 999 !important;
+    box-shadow: 0 16px 48px rgba(92,64,51,0.18) !important;
+    margin: 0.5rem 0 0 0 !important;
+  }
+
+  .nav-links.open { display: flex !important; }
+
+  .nav-links .nav-link-item {
+    width: 100% !important;
+    padding: 0.85rem 1.1rem !important;
+    border-radius: 10px !important;
+    font-size: 0.92rem !important;
+    font-weight: 500 !important;
+    color: var(--charcoal) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.6rem !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    transition: background 0.15s !important;
+  }
+
+  .nav-links .nav-link-item:not(.add-cafe):hover {
+    background: var(--sand) !important;
+    color: var(--espresso) !important;
+  }
+
+  .nav-links .nav-link-item.add-cafe {
+    margin-top: 0.5rem !important;
+    border-radius: 10px !important;
+    background: linear-gradient(135deg, var(--espresso), var(--accent)) !important;
+    color: var(--white) !important;
+    justify-content: center !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 14px rgba(92,64,51,0.25) !important;
+  }
+
+  .nav-links .nav-link-item.add-cafe:hover {
+    opacity: 0.9 !important;
+    background: linear-gradient(135deg, var(--espresso), var(--accent)) !important;
+  }
+
+      .nav-link-item.add-cafe {
+        margin-left: 0;
+        margin-top: 0.4rem;
+        padding: 0.75rem 1rem;
+        justify-content: center;
+        font-size: 0.95rem;
+        border-radius: 10px;
+      }
+
+      .page-wrap { flex-direction: column; padding: 1.25rem 1rem; gap: 1.25rem; }
+      .sidebar { width: 100%; position: static; }
+      .filter-card { padding: 1rem; }
+
+      /* horizontal scroll filters on mobile */
+      .filter-scroll-row {
+        display: flex;
+        gap: 0.5rem;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+        scrollbar-width: none;
+      }
+      .filter-scroll-row::-webkit-scrollbar { display: none; }
+      .filter-chip {
+        white-space: nowrap;
+        background: var(--sand);
+        border: 1.5px solid var(--stone);
+        border-radius: 20px;
+        padding: 0.4rem 0.9rem;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--charcoal);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .cards-grid { grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+      .city-name  { font-size: 1.55rem; }
+    }
+
+    @media (max-width: 480px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+
+    /* stagger card animation */
+    .cafe-card { animation: cardIn 0.3s ease both; }
+    .cafe-card:nth-child(1)  { animation-delay: 0.03s; }
+    .cafe-card:nth-child(2)  { animation-delay: 0.06s; }
+    .cafe-card:nth-child(3)  { animation-delay: 0.09s; }
+    .cafe-card:nth-child(4)  { animation-delay: 0.12s; }
+    .cafe-card:nth-child(5)  { animation-delay: 0.15s; }
+    .cafe-card:nth-child(6)  { animation-delay: 0.18s; }
+    .cafe-card:nth-child(7)  { animation-delay: 0.21s; }
+    .cafe-card:nth-child(8)  { animation-delay: 0.24s; }
+    .cafe-card:nth-child(9)  { animation-delay: 0.27s; }
+    .cafe-card:nth-child(10) { animation-delay: 0.30s; }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+  </style>
+    {% endblock %}
+{% block content %}
+
+<!-- ══════════════════════════════
+     NAVBAR
+══════════════════════════════ -->
+  {% include 'navbar.html' %}
+
+<!-- ══════════════════════════════
+     PAGE WRAP
+══════════════════════════════ -->
+<div class="page-wrap">
+
+  <!-- ══ SIDEBAR ══════════════════ -->
+  <aside class="sidebar">
+
+    <!-- My filters -->
+   <div class="filter-card">
+  <div class="filter-title">ჩემი სიები</div>
+
+  <a href="{{ request.path }}?filter=all{% for k, v in request.args.items() if k != 'filter' %}&{{ k }}={{ v }}{% endfor %}" class="filter-item">
+    ყველა კაფე
+    <i class="bi bi-grid-3x3-gap fi-icon"></i>
+  </a>
+
+  <a href="{{ request.path }}?filter=liked{% for k, v in request.args.items() if k != 'filter' %}&{{ k }}={{ v }}{% endfor %}" class="filter-item">
+    დალაიქებულები
+    <i class="bi bi-heart-fill fi-icon" style="color:#E07070;"></i>
+  </a>
+  {% set args = request.args.to_dict() %}
+  <a href="{{ request.path }}?filter=mine{% for k, v in request.args.items() if k != 'filter' %}&{{ k }}={{ v }}{% endfor %}" class="filter-item">
+    ჩემი ატვირთულები
+    <i class="bi bi-cloud-upload fi-icon"></i>
+  </a>
+</div>
+
+    <!-- Sort -->
+    <div class="filter-card">
+      <div class="filter-title">დალაგება</div>
+      <select onchange="handleSort(this.value)" class="sort-select" id="sortSelect" name="sort">
+        <option value="newest">ახლად დამატებული</option>
+        <option value="oldest">ძველი პირველი</option>
+        <option value="most-liked">ყველაზე დალაიქებული</option>
+        <option value="price-asc">ყავის ფასი ↑</option>
+        <option value="price-desc">ყავის ფასი ↓</option>
+      </select>
+    </div>
+
+
+
+  </aside>
+
+  <!-- ══ CONTENT AREA ══════════════ -->
+  <main class="content-area">
+
+    <!-- City header -->
+    <div class="city-header">
+      <div class="city-label">
+        <i class="bi bi-geo-alt-fill"></i>
+        მდებარეობა
+      </div>
+      <h1 class="city-name">{{city}}</h1>
+      <p class="city-desc">
+        {{city}} ის საუკეთესო კაფეები განტვირთვის, მუშაობისა და ყოველდღიური დასვენებისთვის —
+        იპოვე ის ადგილი სადაც ყავა სწორია და ატმოსფერო — სრულყოფილი.
+      </p>
+    </div>
+
+    <!-- Results meta -->
+    <div class="results-meta">
+      <span class="results-count"><strong>{{cafes | count}}</strong> კაფე ნაპოვნია</span>
+      <span>გვერდი {{current_page if max_pages >= 1 else 0}} / {{max_pages}}</span>
+    </div>
+
+    <!-- Cards grid -->
+    {% if cafes_to_show %}
+    <div class="cards-grid">
+      {% for cafe in cafes_to_show %}
+       <a href="{{url_for('cafe', cafe_id=cafe.id)}}" class="cafe-card">
+        <div class="card-photo">
+          <div class="card-photo-placeholder"><img src="{{cafe.img_url}}" alt=""></div>
+          <div class="card-badge"><i class="bi bi-heart-fill"></i> {{cafe.likes | count}}</div>
+        </div>
+        <div class="card-body-custom">
+          <div class="card-name">{{cafe.name}}</div>
+          <div class="card-address"><i class="bi bi-geo-alt"></i> {{cafe.location}}</div>
+          <div class="card-divider"></div>
+          <div class="card-meta">
+            <div class="meta-item"><i class="bi bi-cup-hot"></i> <strong>{{"{:.2f}".format(cafe.coffee_price)}}₾</strong></div>
+            <div class="meta-item"><i class="bi bi-people"></i> <strong>{{cafe.seats}}</strong> ადგილი</div>
+            <div class="card-likes"><i class="bi bi-heart-fill"></i> <strong>{{cafe.likes | count}}</strong></div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+
+    </div>
+    <!-- /cards-grid -->
+
+    <!-- Pagination -->
+    <div class="pagination-wrap">
+      <a href="{{ request.path }}?page={{current_page-1}}{% for k, v in request.args.items() if k != 'page' %}&{{ k }}={{ v }}{% endfor %}" class="pg-btn arrow {% if current_page == 1 %}disabled{% endif %}"><i class="bi bi-chevron-left"></i></a>
+     {% if max_pages > 5 %}
+      {% if current_page > 1%}
+            <a href="{{ request.path }}?page={{1}}{% for k, v in request.args.items() if k != 'page' %}&{{ k }}={{ v }}{% endfor %}" class="pg-btn {% if current_page == 1 %}active{% endif %}">{{1}}</a>
+            <span class="pg-dots">…</span>
+      {% endif %}
+      {% for i in range(current_page, max_pages+1) %}
+        {% if i != max_pages and i <= current_page + 3 %}
+        <a href="{{ request.path }}?page={{i}}{% for k, v in request.args.items() if k != 'page' %}&{{ k }}={{ v }}{% endfor %}" class="pg-btn {% if current_page == i %}active{% endif %}">{{i}}</a>
+        {% endif %}
+      {% endfor %}
+      {% if current_page <= max_pages - 5 %}
+            <span class="pg-dots">…</span>
+      {% endif %}
+      <a href="{{ request.path }}?page={{max_pages}}{% for k, v in request.args.items() if k != 'page' %}&{{ k }}={{ v }}{% endfor %}" class="pg-btn {% if current_page == max_pages %}active{% endif %}">{{max_pages}}</a>
+      {% else %}
+      {% for i in range(1, max_pages + 1) %}
+        <a href="{{ request.path }}?page={{i}}{% for k, v in request.args.items() if k != 'page' %}&{{ k }}={{ v }}{% endfor %}" class="pg-btn {% if current_page == i %}active{% endif %}">{{i}}</a>
+      {% endfor %}
+      {% endif %}
+      <a href="{{ request.path }}?page={{current_page+1}}{% for k, v in request.args.items() if k != 'page' %}&{{ k }}={{ v }}{% endfor %}" class="pg-btn arrow {% if current_page == max_pages %}disabled{% endif %}" ><i class="bi bi-chevron-right"></i></a>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-cup"></i>
+      <h3>კაფე ვერ მოიძებნა</h3>
+      <p>სცადე ფილტრების შეცვლა ან სხვა ქალაქი აირჩიე</p>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+<script>
+
+    const toggle = document.querySelector('.nav-toggle');
+    const navLinks = document.querySelector('.nav-links');
+
+    toggle.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+      });
+
+    function handleSort(value) {
+      const url = new URL(window.location);
+      url.searchParams.set('sortedBy', value);
+      window.location = url.toString();
+    }
+  const url = new URL(window.location);
+  const sortValue = url.searchParams.get('sortedBy');
+
+  if (sortValue) {
+    const select = document.getElementById('sortSelect');
+    select.value = sortValue;
+  }
+
+
+</script>
+{% endblock %}

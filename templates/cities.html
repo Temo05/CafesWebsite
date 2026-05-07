@@ -1,0 +1,477 @@
+{% extends 'base.html' %}
+{% block style %}
+  <style>
+    :root {
+      --cream:    #FAF8F4;
+      --sand:     #F0EBE1;
+      --stone:    #E2D9CC;
+      --caramel:  #C4A882;
+      --espresso: #5C4033;
+      --charcoal: #2E2E2E;
+      --muted:    #7A7A7A;
+      --accent:   #A87C5A;
+      --white:    #FFFFFF;
+      --nav-h:    64px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      background-image:
+        radial-gradient(ellipse at 10% 0%, rgba(196,168,130,0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 100%, rgba(168,124,90,0.10) 0%, transparent 50%);
+      color: var(--charcoal);
+      min-height: 100vh;
+    }
+
+     /* ════════════════════════════════
+       NAVBAR
+    ════════════════════════════════ */
+    .main-nav {
+      height: var(--nav-h);
+      background: var(--white);
+      border-bottom: 1px solid var(--stone);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      padding: 0 2rem;
+      gap: 2rem;
+    }
+
+    .nav-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--espresso);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-brand em {
+      font-style: normal;
+      color: var(--caramel);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-left: auto;
+    }
+    .nav-link-item.active { background: var(--sand); color: var(--espresso); }
+
+    .nav-link-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .nav-link-item i { font-size: 1rem; }
+    .nav-link-item:hover {
+      background: var(--sand);
+      color: var(--espresso);
+    }
+    .nav-link-item.add-cafe {
+      background: linear-gradient(135deg, var(--espresso), var(--accent));
+      color: var(--white);
+      margin-left: 0.5rem;
+    }
+    .nav-link-item.add-cafe:hover {
+      opacity: 0.9;
+      background: linear-gradient(135deg, var(--espresso), var(--accent));
+      color: var(--white);
+    }
+
+    /* mobile nav toggle */
+    .nav-toggle {
+      display: none;
+      border: none;
+      background: var(--sand);
+      border-radius: 8px;
+      padding: 0.4rem 0.6rem;
+      font-size: 1.1rem;
+      color: var(--espresso);
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    /* ══ PAGE HEADER ══ */
+    .page-header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 3rem 2rem 1.5rem;
+      animation: fadeUp 0.3s ease both;
+    }
+    .header-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .header-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--espresso);
+      line-height: 1.15;
+      margin-bottom: 0.6rem;
+    }
+    .header-sub {
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.65;
+    }
+
+    /* ══ DIVIDER ══ */
+    .page-divider {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+    }
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--stone);
+    }
+    .divider-count {
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 0 1rem;
+      white-space: nowrap;
+    }
+    .divider-count strong { color: var(--espresso); }
+
+    /* ══ GRID ══ */
+    .cities-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+    .cities-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ══ CITY CARD ══ */
+    .city-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      aspect-ratio: 4 / 3;
+      background: var(--espresso);
+      box-shadow: 0 4px 20px rgba(92,64,51,0.12);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      animation: fadeUp 0.4s ease both;
+    }
+    .city-card:hover {
+      transform: translateY(-5px) scale(1.015);
+      box-shadow: 0 16px 44px rgba(92,64,51,0.22);
+    }
+
+    /* stagger */
+    .city-card:nth-child(1) { animation-delay: 0.04s; }
+    .city-card:nth-child(2) { animation-delay: 0.08s; }
+    .city-card:nth-child(3) { animation-delay: 0.12s; }
+    .city-card:nth-child(4) { animation-delay: 0.16s; }
+    .city-card:nth-child(5) { animation-delay: 0.20s; }
+    .city-card:nth-child(6) { animation-delay: 0.24s; }
+    .city-card:nth-child(7) { animation-delay: 0.28s; }
+    .city-card:nth-child(8) { animation-delay: 0.32s; }
+    .city-card:nth-child(9) { animation-delay: 0.36s; }
+
+    .city-card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+      opacity: 0.78;
+    }
+    .city-card:hover .city-card-img {
+      transform: scale(1.07);
+      opacity: 0.68;
+    }
+
+    /* placeholder for cards without image */
+    .city-card-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      background: linear-gradient(135deg, var(--espresso) 0%, #3D2416 100%);
+    }
+
+    .city-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        transparent 30%,
+        rgba(20, 10, 5, 0.5) 65%,
+        rgba(20, 10, 5, 0.85) 100%
+      );
+    }
+
+    .city-card-body {
+      position: absolute;
+      bottom: 0;
+      left: 0; right: 0;
+      padding: 1.2rem 1.3rem;
+    }
+
+    .city-cafe-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 0.22rem 0.7rem;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.02em;
+    }
+    .city-cafe-count i { font-size: 0.7rem; color: var(--caramel); }
+
+    .city-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.15;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .city-name i {
+      font-size: 1rem;
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: opacity 0.2s, transform 0.2s;
+      color: var(--caramel);
+    }
+    .city-card:hover .city-name i {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* ══ PAGINATION ══ */
+    .pagination-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.4rem;
+      padding-bottom: 3rem;
+    }
+    .pg-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--stone);
+      background: var(--white);
+      color: var(--charcoal);
+      font-size: 0.9rem;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .pg-btn:hover { background: var(--sand); border-color: var(--caramel); color: var(--espresso); }
+    .pg-btn.active { background: var(--espresso); border-color: var(--espresso); color: var(--white); }
+    .pg-btn.disabled { opacity: 0.35; pointer-events: none; }
+    .pg-dots { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--muted); font-size: 0.9rem; }
+
+    /* ══ ANIMATION ══ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ══ RESPONSIVE ══ */
+    @media (max-width: 900px) {
+      .cities-grid { grid-template-columns: repeat(2, 1fr); }
+      .header-title { font-size: 1.85rem; }
+    }
+    @media (max-width: 768px) {
+      .main-nav { padding: 0 1rem; }
+      .nav-links { display: none; flex-direction: column; position: absolute; top: var(--nav-h); left: 0; right: 0; background: var(--white); border-bottom: 1px solid var(--stone); padding: 0.75rem 1rem; gap: 0.25rem; }
+      .nav-links.open { display: flex; }
+      .nav-toggle { display: block; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: var(--nav-h);
+        left: 1rem !important;
+        right: 1rem !important;
+        width: auto !important;
+        background: var(--white) !important;
+        border-radius: 16px !important;
+        border: 1px solid var(--stone) !important;
+        flex-direction: column !important;
+        padding: 0.6rem !important;
+        gap: 0 !important;
+        z-index: 999 !important;
+        box-shadow: 0 16px 48px rgba(92,64,51,0.18) !important;
+        margin: 0.5rem 0 0 0 !important;
+      }
+
+      .nav-links.open { display: flex !important; }
+
+      .nav-links .nav-link-item {
+        width: 100% !important;
+        padding: 0.85rem 1.1rem !important;
+        border-radius: 10px !important;
+        font-size: 0.92rem !important;
+        font-weight: 500 !important;
+        color: var(--charcoal) !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.6rem !important;
+        margin: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        transition: background 0.15s !important;
+      }
+
+      .nav-links .nav-link-item:not(.add-cafe):hover {
+        background: var(--sand) !important;
+        color: var(--espresso) !important;
+      }
+
+      .nav-links .nav-link-item.add-cafe {
+        margin-top: 0.5rem !important;
+        border-radius: 10px !important;
+        background: linear-gradient(135deg, var(--espresso), var(--accent)) !important;
+        color: var(--white) !important;
+        justify-content: center !important;
+        font-weight: 600 !important;
+        box-shadow: 0 4px 14px rgba(92,64,51,0.25) !important;
+      }
+
+      .nav-links .nav-link-item.add-cafe:hover {
+        opacity: 0.9 !important;
+        background: linear-gradient(135deg, var(--espresso), var(--accent)) !important;
+      }
+      }
+    @media (max-width: 600px) {
+      .main-nav { padding: 0 1rem; }
+      .nav-links .nav-link-item:not(.add-cafe) { display: none; }
+      .page-header { padding: 2rem 1rem 1.25rem; }
+      .page-divider { padding: 0 1rem; }
+      .cities-wrap { padding: 0 1rem; }
+      .cities-grid { grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+      .city-name { font-size: 1.1rem; }
+      .header-title { font-size: 1.55rem; }
+    }
+    @media (max-width: 400px) {
+      .cities-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  {% endblock %}
+{% block content %}
+<!-- ══ NAVBAR ══ -->
+{% include 'navbar.html' %}
+
+<!-- ══ HEADER ══ -->
+<div class="page-header">
+  <div class="header-eyebrow"><i class="bi bi-geo-alt-fill"></i> მდებარეობები</div>
+  <h1 class="header-title">ქალაქები</h1>
+  <p class="header-sub">აირჩიე ქალაქი და იპოვე იქ საუკეთესო კაფე — კარგი ყავითა და სწორი ატმოსფეროთი.</p>
+</div>
+
+<!-- ══ DIVIDER ══ -->
+<div class="page-divider">
+  <div class="divider-line"></div>
+  <div class="divider-count"><strong>{{ cities | count }}</strong> ქალაქი · გვერდი {{current_page}} / {{max_pages}}</div>
+  <div class="divider-line"></div>
+</div>
+
+<!-- ══ GRID ══ -->
+<div class="cities-wrap">
+  <div class="cities-grid">
+
+    <!-- Cards -->
+      {% for city in cities_to_show %}
+        <a href="/?city={{city[0]}}" class="city-card">
+          <img class="city-card-img" src="https://images.unsplash.com/photo-1565008576549-57569a49371d?w=800&q=75" alt="{{city[0]}}"/>
+          <div class="city-card-overlay"></div>
+          <div class="city-card-body">
+            <div class="city-cafe-count"><i class="bi bi-cup-hot-fill"></i> {{city[1]}} კაფე</div>
+            <div class="city-name">{{city[0]}} <i class="bi bi-arrow-right"></i></div>
+          </div>
+        </a>
+      {% endfor %}
+
+  </div>
+
+  <!-- ══ PAGINATION ══ -->
+   <div class="pagination-wrap">
+      <a href="{{ request.path }}?page={{current_page-1}}{% for k, v in request.args.items() if k != 'page' %}&{{ k }}={{ v }}{% endfor %}" class="pg-btn arrow {% if current_page == 1 %}disabled{% endif %}"><i class="bi bi-chevron-left"></i></a>
+     {% if max_pages > 5 %}
+      {% if current_page > 1%}
+            <a href="{{ request.path }}?page={{1}}{% for k, v in request.args.items() if k != 'page' %}&{{ k }}={{ v }}{% endfor %}" class="pg-btn {% if current_page == 1 %}active{% endif %}">{{1}}</a>
+            <span class="pg-dots">…</span>
+      {% endif %}
+      {% for i in range(current_page, max_pages+1) %}
+        {% if i != max_pages and i <= current_page + 3 %}
+        <a href="{{ request.path }}?page={{i}}{% for k, v in request.args.items() if k != 'page' %}&{{ k }}={{ v }}{% endfor %}" class="pg-btn {% if current_page == i %}active{% endif %}">{{i}}</a>
+        {% endif %}
+      {% endfor %}
+      {% if current_page <= max_pages - 5 %}
+            <span class="pg-dots">…</span>
+      {% endif %}
+      <a href="{{ request.path }}?page={{max_pages}}{% for k, v in request.args.items() if k != 'page' %}&{{ k }}={{ v }}{% endfor %}" class="pg-btn {% if current_page == max_pages %}active{% endif %}">{{max_pages}}</a>
+      {% else %}
+      {% for i in range(1, max_pages + 1) %}
+        <a href="{{ request.path }}?page={{i}}{% for k, v in request.args.items() if k != 'page' %}&{{ k }}={{ v }}{% endfor %}" class="pg-btn {% if current_page == i %}active{% endif %}">{{i}}</a>
+      {% endfor %}
+      {% endif %}
+      <a href="{{ request.path }}?page={{current_page+1}}{% for k, v in request.args.items() if k != 'page' %}&{{ k }}={{ v }}{% endfor %}" class="pg-btn arrow {% if current_page == max_pages %}disabled{% endif %}" ><i class="bi bi-chevron-right"></i></a>
+    </div>
+
+</div>
+
+<script>
+    const toggle = document.querySelector('.nav-toggle');
+    const navLinks = document.querySelector('.nav-links');
+
+    toggle.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+      });
+</script>
+{% endblock %}
+

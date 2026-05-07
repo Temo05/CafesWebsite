@@ -1,0 +1,20 @@
+<nav class="main-nav">
+  <a href="/" class="nav-brand">Awesome<em>Cafes</em></a>
+
+  <!-- mobile toggle (no JS needed — works via CSS :target or just visual) -->
+  <button class="nav-toggle" aria-label="მენიუ">
+    <i class="bi bi-list"></i>
+  </button>
+
+  <div class="nav-links">
+    <a href="{{url_for('cities')}}" class="nav-link-item {% if 'cities' in request.url %}active{% endif %}">
+      <i class="bi bi-map"></i> ქალაქები
+    </a>
+    <a href="{{url_for('profile')}}" class="nav-link-item {%if 'profile' in request.url %}active{% endif %}">
+      <i class="bi bi-person-circle"></i> პროფილი
+    </a>
+    <a href="{{url_for('addcafe')}}" class="nav-link-item add-cafe">
+      <i class="bi bi-plus-lg"></i> კაფის დამატება
+    </a>
+  </div>
+</nav>

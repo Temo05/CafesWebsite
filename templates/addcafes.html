@@ -1,0 +1,411 @@
+{% extends 'base.html' %}
+{% block style %}
+  <style>
+    :root {
+      --cream:    #FAF8F4;
+      --sand:     #F0EBE1;
+      --stone:    #E2D9CC;
+      --caramel:  #C4A882;
+      --espresso: #5C4033;
+      --charcoal: #2E2E2E;
+      --muted:    #7A7A7A;
+      --accent:   #A87C5A;
+      --white:    #FFFFFF;
+      --radius:   14px;
+      --shadow:   0 20px 56px rgba(92,64,51,0.11);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(ellipse at 15% 0%, rgba(196,168,130,0.16) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 100%, rgba(168,124,90,0.11) 0%, transparent 50%);
+      min-height: 100vh;
+      color: var(--charcoal);
+    }
+
+    /* ── Back link ── */
+    .back-bar {
+      padding: 1.4rem 2rem 0;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.4rem 0.75rem 0.4rem 0.5rem;
+      border-radius: 8px;
+      transition: background 0.14s, color 0.14s;
+    }
+    .back-link i { font-size: 1rem; }
+    .back-link:hover { background: var(--sand); color: var(--espresso); }
+
+    /* ── Page wrapper ── */
+    .page-wrap {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 4rem;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      margin-bottom: 2rem;
+      animation: fadeUp 0.3s ease both;
+    }
+    .page-header .label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem;
+      font-weight: 600;
+      color: var(--espresso);
+      margin-bottom: 0.4rem;
+    }
+    .page-header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* ── Error box ── */
+    .error-box {
+      background: #FDF0EF;
+      border: 1.5px solid #E8A09A;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      color: #C0392B;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      animation: fadeUp 0.3s ease both;
+    }
+    .error-box i { flex-shrink: 0; font-size: 1rem; }
+
+    /* ── Form card ── */
+    .form-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--stone);
+      box-shadow: var(--shadow);
+      padding: 2rem 2.2rem;
+      margin-bottom: 1.1rem;
+      animation: fadeUp 0.35s ease both;
+    }
+    .form-card:nth-child(2) { animation-delay: 0.05s; }
+    .form-card:nth-child(3) { animation-delay: 0.10s; }
+
+    .section-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.3rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--sand);
+    }
+
+    /* ── Fields ── */
+    .field-wrap { margin-bottom: 1.15rem; }
+
+    /* Jinja renders <label> tags directly — style them */
+    .field-wrap label,
+    .field-wrap > label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--espresso);
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* All text/url inputs rendered by WTForms */
+    .field-wrap input[type="text"],
+    .field-wrap input[type="url"],
+    .field-wrap input[type="number"] {
+      width: 100%;
+      background: var(--sand);
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 0.68rem 0.9rem 0.68rem 2.5rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--charcoal);
+      outline: none;
+      transition: border-color 0.17s, background 0.17s, box-shadow 0.17s;
+    }
+    .field-wrap input[type="text"]::placeholder,
+    .field-wrap input[type="url"]::placeholder,
+    .field-wrap input[type="number"]::placeholder { color: #B5A89A; }
+    .field-wrap input[type="text"]:focus,
+    .field-wrap input[type="url"]:focus,
+    .field-wrap input[type="number"]:focus {
+      border-color: var(--caramel);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(196,168,130,0.18);
+    }
+
+    /* Select rendered by WTForms */
+    .field-wrap select {
+      width: 100%;
+      background: var(--sand);
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 0.68rem 2.2rem 0.68rem 2.5rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--charcoal);
+      outline: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237A7A7A' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+      transition: border-color 0.17s, background 0.17s, box-shadow 0.17s;
+    }
+    .field-wrap select:focus {
+      border-color: var(--caramel);
+      background-color: var(--white);
+      box-shadow: 0 0 0 3px rgba(196,168,130,0.18);
+    }
+
+    /* Icon wrapper around the input */
+    .input-icon-wrap { position: relative; }
+    .input-icon-wrap .iicon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--caramel);
+      font-size: 1rem;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* two-column row */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    /* ── Checkbox amenities ── */
+    .amenity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 0.65rem;
+    }
+
+    /* WTForms renders checkbox as <input> then <label> inside the field-wrap.
+       We wrap each in .amenity-item for the toggle effect. */
+    .amenity-item {
+      position: relative;
+    }
+    .amenity-item input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      width: 0; height: 0;
+    }
+    .amenity-item label {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--stone);
+      background: var(--sand);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--charcoal);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      user-select: none;
+      margin-bottom: 0;
+    }
+    .amenity-item label i { font-size: 1rem; color: var(--caramel); }
+    .amenity-item input:checked + label {
+      border-color: var(--accent);
+      background: #F5EDE3;
+      color: var(--espresso);
+    }
+    .amenity-item input:checked + label i { color: var(--accent); }
+
+    /* ── Submit button ── */
+    .field-wrap input[type="submit"] {
+      width: 100%;
+      background: linear-gradient(135deg, var(--espresso) 0%, var(--accent) 100%);
+      border: none;
+      border-radius: 10px;
+      padding: 0.82rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--white);
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(92,64,51,0.22);
+      transition: opacity 0.17s, transform 0.13s, box-shadow 0.17s;
+    }
+    .field-wrap input[type="submit"]:hover {
+      opacity: 0.91;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(92,64,51,0.28);
+    }
+    .field-wrap input[type="submit"]:active { transform: translateY(0); }
+
+    /* ── Animation ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .back-bar  { padding: 1rem 1rem 0; }
+      .page-wrap { padding: 1.25rem 1rem 3rem; }
+      .form-card { padding: 1.4rem 1.2rem; }
+      .field-row { grid-template-columns: 1fr; }
+      .amenity-grid { grid-template-columns: 1fr 1fr; }
+      .page-header h1 { font-size: 1.5rem; }
+    }
+  </style>
+    {% endblock %}
+{% block content %}
+  <!-- Back link -->
+  <div class="back-bar">
+    <a href="/" class="back-link">
+      <i class="bi bi-arrow-left"></i> მთავარზე დაბრუნება
+    </a>
+  </div>
+
+  <div class="page-wrap">
+
+    <div class="page-header">
+      <div class="label"><i class="bi bi-plus-circle"></i> ახალი ჩანაწერი</div>
+      <h1>კაფის დამატება</h1>
+      <p>შეავსე ინფორმაცია და დაამატე შენი საყვარელი კაფე სიაში</p>
+    </div>
+
+    <form action="{{ url }}" method="post">
+      {{ form.hidden_tag() }}
+
+      {% if errMsg %}
+      <div class="error-box">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        {{ errMsg }}
+      </div>
+      {% endif %}
+
+      <div class="form-card">
+        <div class="section-title">ძირითადი ინფორმაცია</div>
+
+        <div class="field-wrap">
+          {{ form.name.label() }}
+          <div class="input-icon-wrap">
+            <i class="bi bi-cup-hot iicon"></i>
+            {{ form.name() }}
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-wrap">
+            {{ form.city.label() }}
+            <div class="input-icon-wrap">
+              <i class="bi bi-buildings iicon"></i>
+              {{ form.city() }}
+            </div>
+          </div>
+
+          <div class="field-wrap">
+            {{ form.coffee_price.label() }}
+            <div class="input-icon-wrap">
+              <i class="bi bi-tag iicon"></i>
+              {{ form.coffee_price() }}
+            </div>
+          </div>
+        </div>
+
+        <div class="field-wrap">
+          {{ form.location.label() }}
+          <div class="input-icon-wrap">
+            <i class="bi bi-geo-alt iicon"></i>
+            {{ form.location() }}
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-wrap">
+            {{ form.seats.label() }}
+            <div class="input-icon-wrap">
+              <i class="bi bi-people iicon"></i>
+              {{ form.seats() }}
+            </div>
+          </div>
+
+          <div class="field-wrap">
+            {{ form.map_url.label() }}
+            <div class="input-icon-wrap">
+              <i class="bi bi-map iicon"></i>
+              {{ form.map_url() }}
+            </div>
+          </div>
+        </div>
+
+        <div class="field-wrap">
+          {{ form.img_url.label() }}
+          <div class="input-icon-wrap">
+            <i class="bi bi-image iicon"></i>
+            {{ form.img_url() }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="section-title">პირობები</div>
+        <div class="amenity-grid">
+
+          <div class="amenity-item">
+            {{ form.has_wifi() }}
+            {{ form.has_wifi.label() }}
+          </div>
+
+          <div class="amenity-item">
+            {{ form.has_toilets() }}
+            {{ form.has_toilets.label() }}
+          </div>
+
+          <div class="amenity-item">
+            {{ form.can_take_calls() }}
+            {{ form.can_take_calls.label() }}
+          </div>
+
+          <div class="amenity-item">
+            {{ form.has_sockets() }}
+            {{ form.has_sockets.label() }}
+          </div>
+
+        </div>
+      </div>
+
+      <div class="field-wrap">
+        {{ form.submit() }}
+      </div>
+
+    </form>
+  </div>
+
+{% endblock %}
