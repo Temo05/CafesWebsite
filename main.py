@@ -71,7 +71,7 @@ class Comment(db.Model):
     cafe_id: Mapped[int] = mapped_column(Integer, ForeignKey("cafes.id"))
     cafe = relationship("Cafe", back_populates="comments")
 
-class MyAdminIndexView(AdminIndexView):
+    class MyAdminIndexView(AdminIndexView):
     def is_accessible(self):
         return current_user.is_authenticated and current_user.email == os.getenv('admin_mail')
 
